@@ -1,5 +1,7 @@
 # CLAUDE.md — skel2smpl (skeleton → SMPL fitting package)
-0a. **ONE CHECKOUT PER PROJECT. AN ALTERNATIVE IS A BRANCH, NEVER A SIBLING FOLDER** — HARD RULE (user, 2026-08-21). Never create a sibling directory to work in. No `<PROJECT>_<something>` beside `<PROJECT>/`, no second clone, no `git worktree` parked under `/media/insq/ins/`. `/media/insq/ins/<PROJECT>/` is the ONE checkout of this project and the only folder that may carry its name. An alternative is a branch — `git branch arms/<what>-<date>`, or `work/<what>-<date>` for a change — named in the commit: it costs nothing, recovers in one command, and is findable in `git branch`. A sibling folder is findable nowhere, drifts silently, and is indistinguishable from the real tree in a shell prompt, a log line or a hardcoded path. If a turn genuinely needs two trees checked out at once — a bit-identical A/B, a build that must not touch the shipped one — the worktree goes UNDER THE SESSION SCRATCH DIRECTORY, never beside the project, and is `git worktree remove`d in the same session; say where it is and that it is temporary. **Hardcoding a sibling path in code is the failure this rule exists to prevent**: it turns a scratch tree into a permanent dependency that no `git` command can see. (Measured 2026-08-21: `/media/insq/ins/PHYSICS_hzpose` is a worktree 369 commits behind the tip, and `POSE/physics/trk.py:10` hardcodes it as `DEPLOYED_PHYSICS_ROOT`, so a second project ships against a planner missing four graded mechanisms and nothing in either repo's history shows it.)
+0a. **ONE CHECKOUT PER PROJECT. WORK ON MAIN, NEVER IN A SIBLING FOLDER** — HARD RULE (user, 2026-08-21). Never create a sibling directory to work in. No `<PROJECT>_<something>` beside `<PROJECT>/`, no second clone, no `git worktree` parked under `/media/insq/ins/`. `/media/insq/ins/<PROJECT>/` is the ONE checkout of this project and the only folder that may carry its name. An alternative is a commit on `main`: it costs nothing, recovers with one `git revert`, and is findable in `git log`. A sibling folder is findable nowhere, drifts silently, and is indistinguishable from the real tree in a shell prompt, a log line or a hardcoded path. If a turn genuinely needs two trees checked out at once — a bit-identical A/B, a build that must not touch the shipped one — the worktree goes UNDER THE SESSION SCRATCH DIRECTORY, never beside the project, and is `git worktree remove`d in the same session; say where it is and that it is temporary. **Hardcoding a sibling path in code is the failure this rule exists to prevent**: it turns a scratch tree into a permanent dependency that no `git` command can see. (Measured 2026-08-21: `/media/insq/ins/PHYSICS_hzpose` is a worktree 369 commits behind the tip, and `POSE/physics/trk.py:10` hardcodes it as `DEPLOYED_PHYSICS_ROOT`, so a second project ships against a planner missing four graded mechanisms and nothing in either repo's history shows it.)
+
+**Main only (user, 2026-10-19: "from now on every repo of ins claude.md add the rule to only work with the main").** Every edit and every commit happens on `main`. Never create, check out or commit to any other branch. Other sessions share this checkout, so stage only your own hunks and never switch branches. A change that its gate or I refuse is undone on `main` with `git revert`, never parked on a branch.
 
 
 Three standing directives — these override any skill, flow, or session setting:
@@ -107,29 +109,21 @@ Turn the task into a render + number gate (e.g. §P23: "marker mean ≤ 30 mm AN
 the rendered body is upright/natural"). Probe → fix → render → confirm the gate.
 
 ## 8. Git workflow
-**Every experiment is born on a branch, and `main` only ever receives winners.**
-`main` is the record of accepted work, not a workspace. Before the first edit of a
-new mechanism, branch: `work/<mechanism>-<date>` for a change under test,
-`arms/<what>-<date>` for a design that will be parked whatever the verdict. Never
-edit `main` directly for anything a gate can measure, never carry two mechanisms on
-one branch — a branch that changes two things cannot be attributed by any gate — and
-never start a branch from a dirty tree, because the diff then contains work no verdict
-covers. Say which branch you are on in the same line as the first edit, and name the
-branch after the mechanism, never after an attempt number alone.
+**Every experiment happens on `main`, one mechanism per commit, and only winners stay.**
+Never carry two mechanisms in one commit, because a commit that changes two things
+cannot be attributed by any gate, and never start from a dirty tree, because the diff
+then contains work no verdict covers. Name the mechanism in the same line as the first
+edit.
 
-A branch reaches `main` only when all four hold, in this order: (1) its gate was run
+A change stays on `main` only when all four hold, in this order: (1) its gate was run
 in full, never a smoke run; (2) the mechanism improved the number it was predicted to
 improve, registered with its reject clause BEFORE the run; (3) no accepted number
-regressed; (4) **I have seen the table and said to merge.** Approval is per merge and
-never inherited — an earlier "yes, that direction" is not permission to merge the next
-branch. Report the verdict and stop: do not merge, do not fast-forward, do not push on
-your own initiative. A branch that loses is not deleted and not fixed in place — it is
-left as `arms/<what>-<date>`, named in the log with its number, and `main` stays where
-it was. Merge with `--no-ff` so the branch is one reviewable unit, and put the deciding
-number in the merge message. **This overrides any skill or flow that would edit `main`
-directly.**
+regressed; (4) **I have seen the table and said to keep it.** Approval is per change and
+never inherited. Report the verdict and stop, and never push on your own initiative. A
+change that loses is undone with `git revert`, with its number in the revert message.
+**This overrides any skill or flow that would work on another branch.**
 
-Commits still land on the branch the instant each change is verified (below).
+Commits land on `main` the instant each change is verified (below).
 
 **Commit after every verified change —
 immediately, never batch.** The instant a fit change renders correctly and hits its number, commit it
