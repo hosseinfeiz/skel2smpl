@@ -3,6 +3,8 @@
 
 **Main only (user, 2026-10-19: "from now on every repo of ins claude.md add the rule to only work with the main").** Every edit and every commit happens on `main`. Never create, check out or commit to any other branch. Other sessions share this checkout, so stage only your own hunks and never switch branches. A change that its gate or I refuse is undone on `main` with `git revert`, never parked on a branch.
 
+**Push after every commit (user, 2026-11-05: "put this in all claude always after commit push for any repo").** Every commit is pushed to its remote right after it is made, in every repo. Never leave a commit unpushed.
+
 
 Three standing directives — these override any skill, flow, or session setting:
 - **Self-contained package.** `skel2smpl` imports NOTHING from `koopman`, `vizsys`/`vr`, or
@@ -119,7 +121,7 @@ A change stays on `main` only when all four hold, in this order: (1) its gate wa
 in full, never a smoke run; (2) the mechanism improved the number it was predicted to
 improve, registered with its reject clause BEFORE the run; (3) no accepted number
 regressed; (4) **I have seen the table and said to keep it.** Approval is per change and
-never inherited. Report the verdict and stop, and never push on your own initiative. A
+never inherited. Report the verdict and stop, and push every commit right after it is made. A
 change that loses is undone with `git revert`, with its number in the revert message.
 **This overrides any skill or flow that would work on another branch.**
 
