@@ -1053,13 +1053,22 @@ def fit_markers(obs_markers, marker_bone, smpl_model, Q, betas_init=None,
         except Exception:
             use_vp = False
     n_it = iters_shape + iters_pose
+    # lam_delta may be one number or one per marker. A marker that IS a joint
+    # centre wants no offset; a marker the rig places off the joint, the tip
+    # above a head, only constrains that joint's rotation once its own offset is
+    # free to reach it.
+    dwm = (torch.as_tensor(lam_delta, dtype=dt).to(dev).reshape(-1)
+           if torch.is_tensor(lam_delta) or not isinstance(lam_delta, float)
+           else torch.full((M,), float(lam_delta), dtype=dt, device=dev))
+    if dwm.numel() == 1:
+        dwm = dwm.expand(M)
     opt = torch.optim.Adam(([beta] if fit_beta else []) + ([log_s] if fit_s else [])
                            + ([delta] if fit_delta else []) + [pose, trans], lr=lr)
     for i in range(n_it):
         opt.zero_grad()
         v, body = markers_of(pose, trans, torch.exp(log_s), beta, delta)
         loss = (data_term(v, _sig(i, n_it)) + lam_smooth * smooth_term(pose, T)
-                + lam_beta * (beta ** 2).mean() + lam_delta * (delta ** 2).sum()
+                + lam_beta * (beta ** 2).mean() + (dwm * (delta ** 2).sum(-1)).sum()
                 + (aw * (pose ** 2).sum(-1)).mean() + lam_s * log_s ** 2)
         if use_vp and i >= iters_shape:
             loss = loss + lam_vp * vposer_prior_loss(pose[:, 1:22])
